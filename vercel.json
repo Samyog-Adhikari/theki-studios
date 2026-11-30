@@ -1,4 +1,7 @@
 {
+  "rewrites": [
+    { "source": "/founder", "destination": "/founder.html" }
+  ],
   "headers": [
     {
       "source": "/assets/(.*)",

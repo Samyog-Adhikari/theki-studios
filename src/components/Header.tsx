@@ -12,6 +12,7 @@ const pages = [
   { id: 'services', name: 'Services' },
   { id: 'packages', name: 'Packages' },
   { id: 'contact', name: 'Contact' },
+  { id: 'founder', name: 'Founder' },
 ];
 
 export default function Header({ page = 'home' }: { page?: 'home' | 'founder' }) {
