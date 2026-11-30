@@ -48,13 +48,10 @@ export interface Service {
   chapter?: Chapter;
 }
 
-// B1.4: hero copy — headline stored as lines so Hero can render them without parsing
 export interface HeroCopy {
-  label: string;
-  headlineLines: string[];
+  headline: string;
+  tagline: string;
   support: string;
-  ctaPrimary: string;
-  ctaSecondary: string;
 }
 
 export interface Copy {
@@ -90,11 +87,9 @@ export const contact = {
 export const copy: Copy = {
   studioName: 'Theki Studios',
   hero: {
-    label: 'Photography & film',
-    headlineLines: ['Frames', 'worth', 'keeping.'],
+    headline: 'Theki',
+    tagline: 'Frames worth keeping.',
     support: 'Weddings, cars and portraits, shot with patience and finished with care.',
-    ctaPrimary: 'View the work',
-    ctaSecondary: 'Enquire',
   },
   chapters: {
     weddings: {
