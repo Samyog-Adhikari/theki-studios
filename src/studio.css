@@ -98,15 +98,13 @@
 .theki-header-on-hero { border-color: rgb(255 242 225 / 24%); background: transparent; color: var(--studio-card); }
 .theki-header-on-gallery { border-color: #e1cbb7; background: #f3e6d7; color: #36241b; }
 .theki-header-inner, .theki-menu-top { display: flex; min-height: 63px; align-items: center; justify-content: space-between; gap: 12px; }
-.theki-header-brand { display: inline-flex; flex: none; min-height: 44px; align-items: center; }
-.theki-header-logo { display: block; width: 76px; height: auto; border-radius: 6px; }
 .theki-wordmark { display: inline-flex; min-height: 44px; align-items: center; font-size: 18px; font-weight: 600; letter-spacing: -0.035em; }
 .theki-header-location, .theki-desktop-nav, .theki-header-actions > .theki-button { display: none; }
 .theki-header-on-hero .theki-button { border-color: var(--studio-card); background: transparent; color: var(--studio-card); }
 .theki-header-on-hero .theki-button:hover { background: var(--studio-card); color: var(--studio-ink); }
 .theki-header-on-gallery .theki-button { background: #88482f; color: #fff8ed; }
 .theki-header-on-gallery .theki-button:hover { background: #723b26; }
-.theki-header-on-hero .theki-desktop-nav a { text-shadow: 0 1px 5px #0009; }
+.theki-header-on-hero .theki-wordmark, .theki-header-on-hero .theki-desktop-nav a { text-shadow: 0 1px 5px #0009; }
 
 .theki-menu-button {
   display: grid;
