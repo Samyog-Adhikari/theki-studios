@@ -1,49 +1,69 @@
-import { useEffect, useRef, useState } from 'react';
-import type { MouseEvent as ReactMouseEvent } from 'react';
-import { useGSAP } from '@gsap/react';
-import { gsap } from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { socialLinks, copy } from '../content';
+import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from 'react';
+import { copy } from '../content';
+import { contact } from '../content/site';
+import { FOUNDER_PATH } from '../content/founder';
 import { lockScroll, unlockScroll } from '../lib/scrollLock';
-import { scrollToContact, scrollToSection, scrollToTop, scrollToWork } from '../lib/scrollTo';
+import { scrollToTop } from '../lib/scrollTo';
+import { goToStudioSection, studioHeaderHeight } from '../lib/studioNavigation';
 
-gsap.registerPlugin(ScrollTrigger);
+const pages = [
+  { id: 'work', name: 'Work' },
+  { id: 'about', name: 'About' },
+  { id: 'services', name: 'Services' },
+  { id: 'packages', name: 'Packages' },
+  { id: 'contact', name: 'Contact' },
+];
 
-const navLink = 'font-sans text-sm transition-colors duration-200 hover:text-brass';
-const mobileLink =
-  'font-display text-4xl font-bold uppercase tracking-tight text-ink hover:text-brass transition-colors';
-
-export default function Header() {
+export default function Header({ page = 'home' }: { page?: 'home' | 'founder' }) {
+  const onFounder = page === 'founder';
   const [menuOpen, setMenuOpen] = useState(false);
+  const [surface, setSurface] = useState<'hero' | 'gallery' | 'studio'>('hero');
+  const [activeSection, setActiveSection] = useState<string>();
   const dialogRef = useRef<HTMLDialogElement>(null);
-  const menuButtonRef = useRef<HTMLButtonElement>(null);
-  const [isOverDark, setIsOverDark] = useState(true); // true while the dark hero is under the header
-  const [hasScrolled, setHasScrolled] = useState(false);
+  const menuButton = useRef<HTMLButtonElement>(null);
+  const pendingSection = useRef<string | null>(null);
 
-  // Only the hero is dark. Once the light wall slides up under the header, switch to dark text.
-  useGSAP(() => {
-    ScrollTrigger.create({
-      trigger: 'section[aria-label="Introduction"]',
-      start: 'top top',
-      end: 'bottom 40px',
-      onLeave: () => setIsOverDark(false),
-      onEnterBack: () => setIsOverDark(true),
+  useLayoutEffect(() => {
+    const gallery = document.getElementById('work');
+    if (!gallery) return;
+    const sections = pages.flatMap(({ id }) => {
+      const section = document.getElementById(id);
+      return section ? [section] : [];
     });
+    const incomingSection = sections.find(({ id }) => window.location.hash === `#${id}`);
+    const navigation = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
+    // A fragment can arrive before React has mounted its target. Leave history restoration to the browser.
+    const incomingFrame = incomingSection && navigation?.type !== 'back_forward'
+      ? requestAnimationFrame(() => {
+          const top = incomingSection.getBoundingClientRect().top + window.scrollY - studioHeaderHeight();
+          window.scrollTo({ top: Math.max(0, top), behavior: 'instant' });
+        })
+      : 0;
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const header = studioHeaderHeight();
+      const { top, bottom } = gallery.getBoundingClientRect();
+      setSurface(top > header ? 'hero' : bottom > header ? 'gallery' : 'studio');
+      const current = sections.filter((section) => section.getBoundingClientRect().top <= header + 24).pop();
+      setActiveSection(current?.id);
+    };
+    const syncHeader = () => { if (!frame) frame = requestAnimationFrame(update); };
+    update();
+    window.addEventListener('scroll', syncHeader, { passive: true });
+    window.addEventListener('resize', syncHeader);
+    return () => {
+      window.removeEventListener('scroll', syncHeader);
+      window.removeEventListener('resize', syncHeader);
+      cancelAnimationFrame(incomingFrame);
+      cancelAnimationFrame(frame);
+    };
   }, []);
 
-  // Solid header background after the first 40px of scrolling
-  useEffect(() => {
-    const onScroll = () => setHasScrolled(window.scrollY > 40);
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
-
-  // Mobile menu dialog
   useEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog || !menuOpen) return;
-    if (!dialog.open) dialog.showModal();
+    dialog.showModal();
     lockScroll('mobileMenu');
     return () => {
       unlockScroll('mobileMenu');
@@ -51,184 +71,96 @@ export default function Header() {
     };
   }, [menuOpen]);
 
-  // Close the menu if the window grows past the mobile breakpoint
   useEffect(() => {
     const mediaQuery = window.matchMedia('(min-width: 768px)');
-    const handleChange = (e: MediaQueryListEvent) => {
-      if (e.matches) setMenuOpen(false);
+    const closeOnDesktop = (event: MediaQueryListEvent) => {
+      if (event.matches) setMenuOpen(false);
     };
-    mediaQuery.addEventListener('change', handleChange);
-    return () => mediaQuery.removeEventListener('change', handleChange);
+    mediaQuery.addEventListener('change', closeOnDesktop);
+    return () => mediaQuery.removeEventListener('change', closeOnDesktop);
   }, []);
 
-  const textColor = isOverDark ? 'text-stage-text' : 'text-ink';
+  function sectionLink(event: MouseEvent<HTMLAnchorElement>, id: string) {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    if (onFounder || id === 'founder') {
+      setMenuOpen(false);
+      return;
+    }
+    event.preventDefault();
+    if (menuOpen) {
+      pendingSection.current = id;
+      setMenuOpen(false);
+    } else {
+      goToStudioSection(id);
+    }
+  }
 
-  // Close the menu first, then scroll (the page is locked while the menu is open)
-  const fromMenu = (action: () => void) => (e: ReactMouseEvent) => {
-    e.preventDefault();
+  function onMenuClose() {
     setMenuOpen(false);
-    window.setTimeout(action, 60);
-  };
+    if (pendingSection.current) {
+      goToStudioSection(pendingSection.current);
+      pendingSection.current = null;
+    } else {
+      menuButton.current?.focus({ preventScroll: true });
+    }
+  }
+
+  const sectionHref = (id: string) => id === 'founder' ? FOUNDER_PATH : `${onFounder ? '/' : ''}#${id}`;
+  const sectionLinks = pages.map(({ id, name }) => (
+    <a
+      key={id}
+      href={sectionHref(id)}
+      aria-current={onFounder && id === 'founder' ? 'page' : id === activeSection ? 'location' : undefined}
+      onClick={(event) => sectionLink(event, id)}
+    >{name}</a>
+  ));
 
   return (
     <>
-      <header
-        className={`fixed top-0 left-0 right-0 z-50 transition-colors duration-300 ${
-          hasScrolled && !isOverDark ? 'bg-paper border-b border-border' : 'bg-transparent'
-        }`}
-      >
-        <div className="max-w-[1600px] mx-auto px-[clamp(1.25rem,4vw,4rem)]">
-          <div className="flex items-center justify-between h-16 md:h-20">
-            {/* Wordmark */}
-            <a
-              href="#top"
-              onClick={(e) => {
-                e.preventDefault();
-                scrollToTop(true);
-              }}
-              className={`font-display text-lg md:text-xl font-bold uppercase tracking-tight transition-colors duration-300 ${textColor}`}
-            >
-              {copy.studioName}
+      <header className={`theki-header theki-header-on-${onFounder ? 'studio' : surface}`}>
+        <div className="theki-wrap theki-header-inner">
+          <a className="theki-wordmark" href={onFounder ? '/' : '#top'} onClick={onFounder ? undefined : (event) => {
+            event.preventDefault();
+            scrollToTop(true);
+          }}>{copy.studioName}</a>
+          <span className="theki-header-location">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+              <path d="M19 10c0 5-7 10-7 10s-7-5-7-10a7 7 0 1 1 14 0Z" />
+              <circle cx="12" cy="10" r="2.25" />
+            </svg>
+            {contact.location}
+          </span>
+          <nav className="theki-desktop-nav" aria-label="Main navigation">
+            {sectionLinks}
+          </nav>
+          <div className="theki-header-actions">
+            <a href={sectionHref('contact')} className="theki-button" onClick={(event) => sectionLink(event, 'contact')}>
+              Enquire
             </a>
-
-            {/* Desktop nav */}
-            <nav className="hidden md:flex items-center gap-6 lg:gap-8" aria-label="Main navigation">
-              <a
-                href="#work"
-                onClick={(e) => {
-                  e.preventDefault();
-                  scrollToWork('all');
-                }}
-                className={`${navLink} ${textColor}`}
-              >
-                Work
-              </a>
-              <a
-                href="#about"
-                onClick={(e) => {
-                  e.preventDefault();
-                  scrollToSection('about');
-                }}
-                className={`${navLink} ${textColor}`}
-              >
-                About
-              </a>
-              <a
-                href="#services"
-                onClick={(e) => {
-                  e.preventDefault();
-                  scrollToSection('services');
-                }}
-                className={`${navLink} ${textColor}`}
-              >
-                Services
-              </a>
-              <a
-                href="#contact"
-                onClick={(e) => {
-                  e.preventDefault();
-                  scrollToSection('contact');
-                }}
-                className={`${navLink} ${textColor}`}
-              >
-                Contact
-              </a>
-              <a
-                href="#contact"
-                onClick={(e) => {
-                  e.preventDefault();
-                  scrollToContact();
-                }}
-                className={`font-sans text-sm border px-5 py-2.5 transition-colors duration-200 ${
-                  isOverDark
-                    ? 'border-stage-text/30 text-stage-text hover:border-brass hover:text-brass'
-                    : 'border-ink/20 text-ink hover:border-brass hover:text-brass'
-                }`}
-              >
-                Enquire
-              </a>
-            </nav>
-
-            {/* Mobile menu button */}
             <button
-              ref={menuButtonRef}
+              ref={menuButton}
+              type="button"
+              className="theki-menu-button"
               onClick={() => setMenuOpen(true)}
-              className={`md:hidden p-3 transition-colors duration-300 ${textColor}`}
               aria-label="Open menu"
               aria-expanded={menuOpen}
               aria-controls="mobile-menu"
-            >
-              <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5">
-                <line x1="2" y1="5" x2="18" y2="5" />
-                <line x1="2" y1="10" x2="18" y2="10" />
-                <line x1="2" y1="15" x2="18" y2="15" />
-              </svg>
-            </button>
+            ><span aria-hidden="true" /></button>
           </div>
         </div>
       </header>
-
-      {/* Mobile menu dialog */}
-      <dialog
-        ref={dialogRef}
-        id="mobile-menu"
-        className="fixed inset-0 w-full h-full bg-paper z-[55] p-0 m-0"
-        onClose={() => setMenuOpen(false)}
-      >
-        <div className="flex flex-col h-full p-6 pt-8">
-          <div className="flex items-center justify-between mb-16">
-            <span className="font-display text-xl font-bold uppercase tracking-tight text-ink">
-              {copy.studioName}
-            </span>
-            <button onClick={() => setMenuOpen(false)} className="p-3 text-ink" aria-label="Close menu">
-              <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5">
-                <line x1="4" y1="4" x2="16" y2="16" />
-                <line x1="16" y1="4" x2="4" y2="16" />
-              </svg>
-            </button>
+      <dialog ref={dialogRef} id="mobile-menu" className="theki-menu" aria-label="Site menu" onClose={onMenuClose}>
+        <div className="theki-wrap">
+          <div className="theki-menu-top">
+            <span className="theki-wordmark">{copy.studioName}</span>
+            <button type="button" className="theki-button" onClick={() => setMenuOpen(false)}>Close <span aria-hidden="true">×</span></button>
           </div>
-          <nav className="flex flex-col gap-8" aria-label="Mobile navigation">
-            <a href="#work" onClick={fromMenu(() => scrollToWork('all'))} className={mobileLink}>
-              Work
-            </a>
-            <a href="#about" onClick={fromMenu(() => scrollToSection('about'))} className={mobileLink}>
-              About
-            </a>
-            <a href="#services" onClick={fromMenu(() => scrollToSection('services'))} className={mobileLink}>
-              Services
-            </a>
-            <a href="#contact" onClick={fromMenu(() => scrollToSection('contact'))} className={mobileLink}>
-              Contact
+          <nav aria-label="Mobile navigation">
+            {sectionLinks}
+            <a href={sectionHref('contact')} className="theki-button" onClick={(event) => sectionLink(event, 'contact')}>
+              Enquire <span aria-hidden="true">↗</span>
             </a>
           </nav>
-          <div className="mt-auto pt-8 border-t border-border">
-            <a
-              href="#contact"
-              onClick={fromMenu(() => scrollToContact())}
-              className="inline-block font-sans text-sm border border-ink/20 text-ink px-6 py-3 hover:border-brass hover:text-brass transition-colors"
-            >
-              Enquire
-            </a>
-            {(socialLinks.instagram || socialLinks.facebook || socialLinks.youtube) && (
-              <div className="flex flex-wrap gap-6 mt-6">
-                {socialLinks.instagram && (
-                  <a href={socialLinks.instagram} target="_blank" rel="noopener noreferrer" className="text-ink-soft hover:text-brass text-sm transition-colors">
-                    Instagram
-                  </a>
-                )}
-                {socialLinks.facebook && (
-                  <a href={socialLinks.facebook} target="_blank" rel="noopener noreferrer" className="text-ink-soft hover:text-brass text-sm transition-colors">
-                    Facebook
-                  </a>
-                )}
-                {socialLinks.youtube && (
-                  <a href={socialLinks.youtube} target="_blank" rel="noopener noreferrer" className="text-ink-soft hover:text-brass text-sm transition-colors">
-                    YouTube
-                  </a>
-                )}
-              </div>
-            )}
-          </div>
         </div>
       </dialog>
     </>
