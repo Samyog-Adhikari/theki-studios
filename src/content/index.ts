@@ -4,7 +4,7 @@
 
 import { extraPhotos } from './morePhotos';
 
-export type Chapter = 'weddings' | 'cars' | 'photoshoots';
+export type Chapter = 'weddings' | 'cars' | 'photoshoots' | 'events';
 
 // B1.3: image purposes — each requested only where needed
 export type ImagePurpose = 'hero' | 'texture' | 'thumbnail' | 'large';
@@ -22,6 +22,7 @@ export interface Photo {
   // Available files: {baseName}-{width}.webp for each width in `widths`
   baseName: string;
   chapter: Chapter;
+  relatedChapters?: readonly Chapter[];
   alt: string;
   caption?: string;
   featured: boolean;
@@ -107,6 +108,10 @@ export const copy: Copy = {
     photoshoots: {
       title: 'Photoshoots',
       subtitle: 'Portraits, couples and editorials made to last.',
+    },
+    events: {
+      title: 'Events',
+      subtitle: 'Live performances and the people who came to see them.',
     },
   },
   contactHeading: 'Tell us what you\u2019re planning.',
@@ -306,6 +311,7 @@ function buildChapterMap<T>(fn: (ch: Chapter) => T): ChapterMap<T> {
     weddings: fn('weddings'),
     cars: fn('cars'),
     photoshoots: fn('photoshoots'),
+    events: fn('events'),
   };
 }
 
