@@ -3,7 +3,7 @@ import type { RefObject } from 'react';
 import { useGSAP } from '@gsap/react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { allPhotosInDisplayOrder, chapters, copy, flags, getAspect, getPhotoSrc, getPhotoSrcSet } from '../content';
+import { allPhotosInDisplayOrder, chapters, copy, flags, getAspect, getPhotoSrc, getPhotoSrcSet, photoMatchesChapter } from '../content';
 import type { Photo } from '../content';
 import { HEADER_HEIGHT } from '../lib/motion';
 import { WALL_FILTER_EVENT, scrollToContact, scrollToSection } from '../lib/scrollTo';
@@ -13,6 +13,13 @@ import Viewer from './Viewer';
 gsap.registerPlugin(ScrollTrigger);
 
 const PHOTOS: readonly Photo[] = allPhotosInDisplayOrder.filter((p) => p.featured);
+const PHONE_PREVIEW_COUNT = 4;
+const phonePreviews: Photo[] = [];
+for (const chapter of chapters) {
+  const photo = PHOTOS.find((item) => photoMatchesChapter(item, chapter) && !phonePreviews.includes(item));
+  if (photo) phonePreviews.push(photo);
+  if (phonePreviews.length === PHONE_PREVIEW_COUNT) break;
+}
 
 // ─── TUNING KNOBS (change only these numbers to adjust the feel) ─────────────
 // Drift grows by itself as you add photos, so a longer wall still feels alive. (12 with 10 photos, 24 at 40+)
@@ -28,7 +35,7 @@ const FILTERS: { id: WallFilter; label: string; count: number }[] = [
   ...chapters.map((c) => ({
     id: c as WallFilter,
     label: copy.chapters[c].title,
-    count: PHOTOS.filter((p) => p.chapter === c).length,
+    count: PHOTOS.filter((photo) => photoMatchesChapter(photo, c)).length,
   })),
 ];
 
@@ -259,20 +266,26 @@ export default function Wall() {
   const mid = useMediaQuery('(min-width: 768px)');
   const reduced = useMediaQuery('(prefers-reduced-motion: reduce)');
   const columns = wide ? 4 : mid ? 2 : 1;
+  const phone = columns === 1;
 
   // Few photos: all stay on the wall and the other chapters fade. Many photos: the wall is rebuilt for the chapter.
   const reflow = PHOTOS.length > FILTER_REFLOW_ABOVE;
-  const layoutKey = reflow ? filter : 'all';
+  const changesLayout = reflow || phone;
+  const layoutKey = changesLayout ? filter : 'all';
   const visiblePhotos = useMemo(
-    () => (filter === 'all' ? PHOTOS : PHOTOS.filter((p) => p.chapter === filter)),
+    () => (filter === 'all' ? PHOTOS : PHOTOS.filter((photo) => photoMatchesChapter(photo, filter))),
     [filter]
   );
-  const shown = reflow ? visiblePhotos : PHOTOS;
+  const previews = useMemo(
+    () => filter === 'all' ? phonePreviews : visiblePhotos.slice(0, PHONE_PREVIEW_COUNT),
+    [filter, visiblePhotos]
+  );
+  const shown = phone ? previews : reflow ? visiblePhotos : PHOTOS;
   const cols = useMemo(() => getColumns(columns, shown, layoutKey), [columns, shown, layoutKey]);
 
   const selectFilter = (next: WallFilter) => {
     setFilter(next);
-    if (!reflow) return;
+    if (!changesLayout) return;
     // The wall just got shorter or longer: if the visitor is inside it, bring them back to its top
     window.requestAnimationFrame(() => {
       const grid = document.getElementById('wall-grid');
@@ -356,6 +369,9 @@ export default function Wall() {
           <div role="group" aria-label="Filter by chapter" className="flex flex-wrap gap-2 md:gap-3">
             {FILTERS.map((f) => {
               const active = filter === f.id;
+              const count = phone
+                ? f.id === 'all' ? phonePreviews.length : Math.min(f.count, PHONE_PREVIEW_COUNT)
+                : f.count;
               return (
                 <button
                   key={f.id}
@@ -366,7 +382,7 @@ export default function Wall() {
                     active ? 'border-ink bg-ink text-sand' : 'border-ink/30 text-ink hover:border-ink'
                   }`}
                 >
-                  {f.label} <span className="tabular-nums">{f.count}</span>
+                  {f.label} <span className="tabular-nums">{count}</span>
                 </button>
               );
             })}
@@ -401,7 +417,7 @@ export default function Wall() {
                     photo={it.photo}
                     columns={columns}
                     index={k}
-                    dimmed={!reflow && filter !== 'all' && it.photo.chapter !== filter}
+                    dimmed={!changesLayout && filter !== 'all' && !photoMatchesChapter(it.photo, filter)}
                     instant={reduced}
                     onOpen={setOpenId}
                   />

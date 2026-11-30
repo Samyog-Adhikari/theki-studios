@@ -87,7 +87,7 @@ export const about = {
   // Optional facts, shown as a small row. Example: { label: 'Based in', value: 'Kathmandu' }
   facts: [] as { label: string; value: string }[],
   // The photo shown beside the text (id from the photo list)
-  photoId: 'p1',
+  photoId: 'wedding-bridal-portrait',
 };
 
 export const howWeWork = {
