@@ -1,6 +1,6 @@
 # Theki Studios Website
 
-A fast, calm, photography-first website for a photography and film studio: a full-screen hero, a four-column scrolling "Work Wall" of photographs, About, Services, Process, FAQ and an enquiry form.
+A photography and film portfolio for Theki Studios in Kathmandu, with a full-screen hero, a scrolling Work Wall, a studio introduction, wedding packages, and a contact form.
 
 Built with React 18, TypeScript, Tailwind CSS 4, Vite 6, GSAP (ScrollTrigger) and Lenis (smooth scrolling).
 
@@ -52,17 +52,14 @@ Sections, in order:
 
 | Section | What it is | Edited in |
 |---|---|---|
-| Header | Fixed top bar with Work, About, Services, Contact and Enquire. On phones a full-screen menu. | `components/Header.tsx` |
-| Hero | Full-screen photograph with headline. Stays in place while the wall slides over it. | `components/Hero.tsx`, text in `content/index.ts` |
-| Work Wall | Sand-coloured wall of photographs in 4 columns (desktop), 2 (tablet), 1 (phone). Columns drift against each other as you scroll. Click a photo to open it full screen. Filter chips: All, Weddings, Cars, Photoshoots. | `components/Wall.tsx`, photos in `content/` |
-| About | The studio story, three principles, a portrait | `content/site.ts` |
-| Services | Weddings, Cars, Photoshoots, Films, Events. Each links to the matching part of the wall or the form. | `content/index.ts` |
-| Process | Four steps: Enquire, Plan, Shoot, Deliver | `content/site.ts` |
-| Testimonials | Client quotes. **Hidden until you add some.** | `content/site.ts` |
-| FAQ | Six questions that open and close | `content/site.ts` |
-| Contact | Enquiry form, contact details, social links | `content/index.ts` |
-| Footer | Copyright, contact, social links, back to top | `components/Footer.tsx` |
-| Enquire bar | Phones only: a bottom bar with Enquire (and WhatsApp when set). Appears after the hero, hides at the form. | `components/EnquiryBar.tsx` |
+| Header | Fixed navigation with Work, About, Services, Packages, Contact and Enquire. | `components/Header.tsx` |
+| Hero | A portrait wedding frame on phones and a detail photograph on wider screens. | `components/Hero.tsx` |
+| Work Wall | Photographs on a light latte background, in 4 columns (desktop), 2 (tablet), 1 (phone). Phones show up to four preview tiles. The full-screen viewer opens the whole active collection. | `components/Wall.tsx`, photos in `content/portfolio.ts` |
+| About | The meaning of Theki, craft and a clickable portfolio carousel. Each story opens its chapter in the Work Wall. | `components/StudioSections.tsx` |
+| Packages | Filterable Gold, Platinum and Diamond wedding packages with details dialogs. | `components/Packages.tsx` |
+| Productions | The supplied logo and a link to the separate Theki Productions website. | `components/StudioSections.tsx` |
+| Contact | Enquiry form and email, call and WhatsApp links. | `components/Contact.tsx` |
+| Footer | Copyright, contact links and back to top. | `components/Footer.tsx` |
 | Full-screen viewer | Opens when you click a photo: arrow keys, swipe on touch, Escape or click outside to close | `components/Viewer.tsx` |
 
 Responsive behaviour:
@@ -88,21 +85,22 @@ If a visitor has "Reduce motion" turned on in their device, the drifting and sli
 │   └── make-photo-sizes.mjs    Makes all the image sizes from your original photos
 ├── photos-original/            (you create this) your full-size originals. Not uploaded to git.
 ├── public/                     Files served as they are
-│   ├── images/                 All photographs (WebP, in several sizes)
-│   ├── og-image.jpg            Picture shown when the link is shared (you add this)
-│   ├── favicon.svg / .ico      Browser tab icon
-│   ├── apple-touch-icon.png    iPhone home-screen icon
+│   ├── images/                 Work Wall photographs (WebP, in several sizes)
+│   ├── studio/                 Hero, studio, service, package, Productions and share images
+│   ├── favicon.svg             Browser tab icon
 │   ├── robots.txt              Instructions for search engines
 │   ├── sitemap.xml             List of your page and photos for Google
 │   └── 404.html                "Page not found" page
 └── src/
     ├── App.tsx                 Order of the sections
     ├── index.css               Colours, fonts and shared styles
+    ├── studio.css              Styles for the sections around the Work Wall
+    ├── gallery-theme.css       Work Wall colors, typography and control appearance
     ├── components/             One file per section (see section 2)
     ├── content/
-    │   ├── index.ts            Original photos, hero text, services, contact details, social links
+    │   ├── index.ts            Work Wall photographs and shared copy
     │   ├── morePhotos.ts       WHERE YOU ADD NEW PHOTOS (one line each)
-    │   └── site.ts             Text for About, Process, Testimonials, FAQ
+    │   └── site.ts             Studio images, portfolio stories, packages, contact links and testimonials
     └── lib/
         ├── motion.ts           Timing and smooth-scroll settings
         ├── smoothScroll.ts     Smooth scrolling (Lenis)
@@ -116,7 +114,7 @@ If a visitor has "Reduce motion" turned on in their device, the drifting and sli
 
 ## 4. Images: sizes, names and weights
 
-All photographs are **WebP** files in `public/images/`.
+Work Wall photographs are WebP files in `public/images/`. The images used around the wall live in `public/studio/`.
 
 ### The rule for every photograph
 
@@ -142,25 +140,18 @@ Example: `wedding-5-800.webp`, `wedding-5-1600.webp`, `wedding-5-2400.webp`.
 
 | Size | Used for |
 |---|---|
-| 800 | Wall thumbnails on desktop and tablet, About portrait |
-| 1600 | The hero photograph, and phone-size photos on the wall (browsers choose automatically) |
-| 2400 | Full-screen viewer on landscape photos, and the hero on very large or high-resolution screens |
+| 800 | Wall thumbnails on desktop and tablet |
+| 1600 | Phone-size photos on the wall (browsers choose automatically) |
+| 2400 | Full-screen viewer on landscape photos |
 | (largest available) | Full-screen viewer for portraits |
 
 The browser automatically picks the smallest file that looks sharp, so phones do not download the big ones.
 
-### The hero photograph
+### Portfolio images and featured artwork
 
-The hero uses the weddings photo marked `hero: true` in `content/index.ts` (currently `wedding-1`). It should be landscape and at least 2400 px wide. If you ever change which photo is the hero, also update the preload lines in `index.html` (they mention `wedding-1`).
+The supplied wedding, car and event photographs are catalogued in `src/content/portfolio.ts`. About and package cards use the same responsive WebP files, with JPEG fallbacks under `public/studio/`. The portrait filter includes selected bridal and couple photographs without adding duplicate tiles. The hero uses the wedding detail photograph at 1040 × 680, with a 720 px wide WebP and a JPEG fallback. `social-preview.jpg` uses the same photograph at 1200 × 630.
 
-### Other image files
-
-| File | Size | Notes |
-|---|---|---|
-| `public/og-image.jpg` | **1200 x 630 px**, JPG, under 300 KB | The picture people see when your link is shared on WhatsApp, Facebook, LinkedIn or X. Crop one of your best photographs, with the important part in the centre. |
-| `public/favicon.svg` | vector | Browser tab icon (included) |
-| `public/favicon.ico` | 16, 32 and 48 px | Tab icon for older browsers (included) |
-| `public/apple-touch-icon.png` | 180 x 180 px | iPhone home-screen icon (included). Replace later with your real logo. |
+The Productions banner uses a temporary image made with built-in ImageGen from a prompt for a backlit Kathmandu film set with amber window light and muted teal shadows. The supplied logo is `public/studio/theki-productions-logo.png`.
 
 ---
 
@@ -223,54 +214,20 @@ When you add photos, also add them to `public/sitemap.xml` (see section 9).
 
 | What | File | How |
 |---|---|---|
-| Hero headline, support text, service descriptions, section headings | `src/content/index.ts` (the `copy` and `services` parts) | Change the words between the quotes |
-| Contact email, phone, WhatsApp, location, form address | `src/content/index.ts` (`contact`) | See below |
-| Instagram, Facebook, YouTube links | `src/content/index.ts` (`socialLinks`) | Full profile addresses |
-| About text, principles, optional facts | `src/content/site.ts` (`about`) | Change the words |
-| Which photo appears beside the About text | `src/content/site.ts` (`about.photoId`) | Use another photo's id |
-| Process steps | `src/content/site.ts` (`howWeWork`) | Change the words |
-| FAQ questions and answers | `src/content/site.ts` (`faq`) | Add, remove or edit entries |
-| Client quotes | `src/content/site.ts` (`testimonials`) | Add entries, the section appears automatically |
-
-Contact details example:
-
-```ts
-export const contact = {
-  email: 'hello@yourdomain.com',
-  phone: '+977 98XXXXXXXX',
-  whatsapp: '+977 98XXXXXXXX',  // with country code; spaces and symbols are removed
-  location: 'Your city, Nepal',
-  formEndpoint: 'https://formspree.io/f/xxxxxxxx',
-};
-```
-
-Leave any value as `''` and it is simply not shown. Only write true things on the site: do not add prices, years of experience or client counts unless they are accurate.
-
-A testimonial entry looks like:
-
-```ts
-{ quote: 'They made the whole day feel effortless.', name: 'A. and R.', detail: 'Wedding, 2026' }
-```
+| Hero and contact headings | `src/content/index.ts` | Edit `copy` |
+| Studio introduction and portfolio carousel | `src/components/StudioSections.tsx` and `src/content/site.ts` | Edit the introduction and `stories` |
+| Wedding prices and inclusions | `src/content/site.ts` | Edit `weddingPackages` |
+| Contact links and location | `src/content/site.ts` | Edit `contact` and keep the structured data in `index.html` in sync |
+| Theki Productions destination | `src/content/site.ts` | Set `PRODUCTIONS_URL` to the full website address |
+| Client quotes | `src/content/site.ts` | Add quotes to `testimonials` with the client's approved name and optional shoot details |
 
 ---
 
 ## 7. Contact form
 
-The form needs somewhere to send messages.
+The form and package booking buttons open WhatsApp with a draft for the visitor to send. The contact form checks dates in Kathmandu time. A retry link, alternative WhatsApp URL and copy action stay visible after an attempt. The site does not need a backend or API credentials.
 
-1. Create a free account at **formspree.io**, make a new form, and copy its address (it looks like `https://formspree.io/f/abcdwxyz`).
-2. Paste it into `formEndpoint` in `src/content/index.ts`. Messages arrive in your email.
-3. After deploying, send yourself a test enquiry.
-
-What the form does depending on your settings:
-
-| Settings | Result |
-|---|---|
-| `formEndpoint` filled | The message is sent in the background, a success message shows |
-| Only `email` filled | The visitor's email app opens with the message written |
-| Neither | The form is switched off and says so, so no message is ever lost silently |
-
-The form has a hidden spam trap and checks the email or phone number before sending.
+The WhatsApp number and wedding package catalog are in `src/content/booking.ts`. The email and phone remain available as direct contact links. Run `node --test tests/whatsapp.test.ts` with Node 22.18 or newer to verify message formatting and validation.
 
 ---
 
@@ -307,33 +264,23 @@ Do these once, before launch.
 
 ### 9.1 Your real web address
 
-The files contain the placeholder `https://thestudio.co`. Use "Find and Replace in all files" in your editor to change it to your real address (with `https://`, no slash at the end). It appears in:
-
-- `index.html` (canonical link, share-preview tags, structured data)
-- `public/robots.txt`
-- `public/sitemap.xml`
+Production builds use `VITE_SITE_URL`, or Vercel's project production domain when available, for the canonical URL, share image and sitemap. Set `VITE_SITE_URL` to the full Theki Studios production URL when hosting elsewhere.
 
 ### 9.2 Title and description
 
-In `index.html`, the title is "Theki Studios — Wedding, Car & Portrait Photography". If you work from a specific city, add it **(only if true)**, for example "Theki Studios — Wedding, Car & Portrait Photography in Kathmandu" (keep under about 65 characters), and add the city to the description too. This is the single biggest local-search improvement.
+The page title in `index.html` is "Theki Studios | Wedding Photography & Film in Kathmandu". Keep the page title, description and share titles in sync when updating them.
 
 ### 9.3 Share-preview picture
 
-Create `public/og-image.jpg` (1200 x 630, under 300 KB). Test it after deploying by pasting your link into Facebook's Sharing Debugger (developers.facebook.com/tools/debug) and clicking "Scrape Again". Then send the link to yourself on WhatsApp to see the preview.
+The share preview uses `public/studio/social-preview.jpg`. After deploying, refresh the preview through Facebook's Sharing Debugger and check it in WhatsApp.
 
 ### 9.4 Structured data
 
-`index.html` already tells Google what the business is. When you have them, add `telephone`, `sameAs` (your Instagram and Facebook addresses) and, if clients visit you, an `address` inside the business block. Only add things that are true. Test at search.google.com/test/rich-results.
+`index.html` contains the business name, services, area served and contact details. Add verified social profiles through `sameAs` when available.
 
 ### 9.5 Sitemap and robots
 
-`public/robots.txt` lets search engines in and points to the sitemap. `public/sitemap.xml` lists your page and your photographs (this helps Google Images). **When you add photos**, add one line for each inside the `<url>` block, using the `-1600` file:
-
-```xml
-<image:image><image:loc>https://yourdomain.com/images/wedding-5-1600.webp</image:loc></image:image>
-```
-
-and update the `<lastmod>` date.
+When the production domain is configured, the build writes `robots.txt` and a sitemap including the hero and the largest variant of each photograph in `public/images/`.
 
 ### 9.6 Google Search Console
 
@@ -341,15 +288,13 @@ and update the `<lastmod>` date.
 2. Open **Sitemaps** and add `sitemap.xml`.
 3. Inspect your home address and click **Request indexing**.
 
-(Alternative verification: in `index.html`, remove the comment marks around the `google-site-verification` line and paste your code.)
-
 ### 9.7 Google Business Profile (important for local studios)
 
 At business.google.com create a profile named exactly "Theki Studios". Choose the category "Photographer" (add "Wedding photographer" and "Videographer" if offered). Add your website, phone number, service area and at least 10 of your best photographs. Keep your name, phone number and website identical everywhere (Instagram, Facebook, directories). Ask 3 to 5 happy clients for Google reviews.
 
 ### 9.8 Analytics (optional)
 
-In `index.html` there is a commented-out Google Analytics block. Remove the comment marks and replace both `G-XXXXXXXXXX` with your ID. Skip this if you do not need statistics.
+Add your analytics provider's installation snippet to `index.html` if you use one.
 
 ### 9.9 Good habits
 
@@ -383,8 +328,8 @@ Run on the **live address** (not localhost):
 - [ ] `/robots.txt` and `/sitemap.xml` open and show your real domain
 - [ ] A wrong address such as `/xyz` shows the branded 404 page
 - [ ] All photographs load (browser network tab, nothing red)
-- [ ] Test enquiry arrives in your email and the success message shows
-- [ ] Real phone test (iPhone Safari and Android Chrome): hero, wall, About, Services, Process, FAQ, Contact; the Enquire bar appears after the hero and hides at the form
+- [ ] Submit a test enquiry with the configured delivery method
+- [ ] On iPhone Safari and Android Chrome, check the hero, Work Wall, portfolio and package carousels, package details and contact form
 - [ ] WhatsApp preview shows your photo, title and description
 - [ ] Lighthouse (Chrome DevTools, mobile): Performance 90+, Accessibility 95+, Best Practices 95+, SEO 100
 - [ ] Rich Results Test reads the business data with no errors
@@ -407,7 +352,7 @@ Run on the **live address** (not localhost):
 **Every month (10 minutes)**
 
 1. Add new photographs (section 5).
-2. Update `sitemap.xml` (new photo lines and the date).
+2. Rebuild the site to update `sitemap.xml`.
 3. Look at Search Console's Performance page to see which searches bring people.
 
 ---
@@ -420,12 +365,11 @@ Run on the **live address** (not localhost):
 | New photo does not appear | Is its line inside the `extraPhotos` list in `morePhotos.ts`, ending with a comma, with `featured` not set to `false`? Did you save? |
 | Photo looks cropped or the wrong shape on the wall | The width and height in its `add(...)` line must be the real pixel size of the largest file |
 | Viewer shows a blurry photo | The largest file is too small; use a bigger original |
-| Form is greyed out | Set `formEndpoint` or `email` in `src/content/index.ts` |
-| Contact details, social links or WhatsApp button are missing | They only appear once filled in (section 6) |
+| WhatsApp does not open automatically | Use the visible alternative link or copy the prepared message and paste it into WhatsApp. |
 | Testimonials section is not there | Expected: it appears when `testimonials` has entries |
-| Link preview on WhatsApp or Facebook is old or empty | Check `og-image.jpg` exists at your real address, then use Facebook's Sharing Debugger and click "Scrape Again" |
+| Link preview on WhatsApp or Facebook is old or empty | Check the production URL and `/studio/social-preview.jpg`, then refresh the preview through Facebook's Sharing Debugger |
 | The hero shows through the sections below the wall | `App.tsx` must wrap `<Hero />` and `<Wall />` together in one `<div className="relative">` |
-| Header text is hard to read | The header switches to dark text once the light wall passes under it; this needs the `Hero` section to keep its `aria-label="Introduction"` |
+| Header text is hard to read | The header switches to dark text when the Work Wall reaches it |
 | Scrolling feels too floaty or too fast | Change `LENIS_LERP` and `LENIS_WHEEL_SPEED` in `src/lib/motion.ts` |
 | Page height jumps on phones | Make sure your browser is up to date; the site uses modern viewport units that all current phones support |
 | `npm run build` fails | Run `npm run typecheck` first; it names the file and line. Fix that, then build again. |
@@ -435,4 +379,4 @@ Run on the **live address** (not localhost):
 
 ## Credits
 
-Typefaces: Big Shoulders Display, Inter and JetBrains Mono (Google Fonts, open licence). Motion: GSAP and Lenis.
+Typefaces: Inter Tight for the new studio sections, and Big Shoulders Display, Inter and JetBrains Mono for the Work Wall (Google Fonts, open licence). Motion: GSAP and Lenis.
