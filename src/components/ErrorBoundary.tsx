@@ -23,10 +23,6 @@ export class TopLevelErrorBoundary extends React.Component<Props, State> {
     return { hasError: true, error };
   }
 
-  componentDidCatch(error: Error, errorInfo: React.ErrorInfo) {
-    console.error('Application error:', error, errorInfo);
-  }
-
   render() {
     if (this.state.hasError) {
       return (
@@ -36,11 +32,11 @@ export class TopLevelErrorBoundary extends React.Component<Props, State> {
               Something went wrong
             </h1>
             <p className="font-sans text-ink-soft mb-6">
-              We're sorry, but something unexpected happened. Please try reloading the page.
+              Reload the page to try again.
             </p>
             <button
               onClick={() => window.location.reload()}
-              className="font-sans text-sm font-medium bg-ink text-paper px-6 py-3 hover:bg-ink/90 transition-colors"
+              className="min-h-11 rounded-full font-sans text-sm font-medium bg-ink text-paper px-6 py-3 hover:bg-ink/90 transition-colors"
             >
               Reload page
             </button>
