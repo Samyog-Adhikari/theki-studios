@@ -87,7 +87,7 @@ If a visitor has "Reduce motion" turned on in their device, the drifting and sli
 ├── public/                     Files served as they are
 │   ├── images/                 Work Wall photographs (WebP, in several sizes)
 │   ├── studio/                 Hero, studio, service, package, Productions and share images
-│   ├── favicon.svg             Browser tab icon
+│   ├── favicon.png             Browser tab icon
 │   ├── robots.txt              Instructions for search engines
 │   ├── sitemap.xml             List of your page and photos for Google
 │   └── 404.html                "Page not found" page

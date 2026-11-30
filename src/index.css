@@ -24,6 +24,10 @@
 
 /* B0.3: dynamic viewport units; width 100 % avoids desktop scrollbar */
 @layer base {
+  html {
+    caret-color: transparent;
+  }
+
   html, body {
     overflow-x: clip;
   }
@@ -76,6 +80,10 @@
   /* B0.2: form font inside layer so focus:outline-none can override */
   input, textarea, select {
     font-family: var(--font-sans);
+  }
+
+  input, textarea, [contenteditable]:not([contenteditable="false"]) {
+    caret-color: auto;
   }
 
   /* B0.2: focus ring inside layer */

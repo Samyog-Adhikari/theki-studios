@@ -115,15 +115,24 @@ export default function Header({ page = 'home' }: { page?: 'home' | 'founder' })
       onClick={(event) => sectionLink(event, id)}
     >{name}</a>
   ));
+  const brandLogo = (
+    <img
+      className="theki-header-logo"
+      src="/studio/theki-studios-logo.webp"
+      alt={copy.studioName}
+      width={228}
+      height={144}
+    />
+  );
 
   return (
     <>
       <header className={`theki-header theki-header-on-${onFounder ? 'studio' : surface}`}>
         <div className="theki-wrap theki-header-inner">
-          <a className="theki-wordmark" href={onFounder ? '/' : '#top'} onClick={onFounder ? undefined : (event) => {
+          <a className="theki-header-brand" href={onFounder ? '/' : '#top'} onClick={onFounder ? undefined : (event) => {
             event.preventDefault();
             scrollToTop(true);
-          }}>{copy.studioName}</a>
+          }}>{brandLogo}</a>
           <span className="theki-header-location">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
               <path d="M19 10c0 5-7 10-7 10s-7-5-7-10a7 7 0 1 1 14 0Z" />
@@ -153,7 +162,7 @@ export default function Header({ page = 'home' }: { page?: 'home' | 'founder' })
       <dialog ref={dialogRef} id="mobile-menu" className="theki-menu" aria-label="Site menu" onClose={onMenuClose}>
         <div className="theki-wrap">
           <div className="theki-menu-top">
-            <span className="theki-wordmark">{copy.studioName}</span>
+            {brandLogo}
             <button type="button" className="theki-button" onClick={() => setMenuOpen(false)}>Close <span aria-hidden="true">×</span></button>
           </div>
           <nav aria-label="Mobile navigation">
