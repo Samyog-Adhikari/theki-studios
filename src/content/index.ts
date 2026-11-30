@@ -199,35 +199,3 @@ export function getPhotoDisplayIndex(photoId: string): number {
 export function getPhotoAtDisplayIndex(index: number): Photo | undefined {
   return allPhotosInDisplayOrder[index];
 }
-
-export interface Service {
-  id: string;
-  name: string;
-  description: string;
-  chapter?: Chapter;
-}
-
-// [FILL] Social links — add real URLs when available
-export const socialLinks = {
-  instagram: 'https://www.instagram.com/yourhandle',
-  facebook: 'https://www.facebook.com/yourpage',
-  youtube: 'https://www.youtube.com/@yourchannel',
-};
-
-// [FILL] Contact info
-export const contact = {
-  email: 'hello@yourdomain.com',
-  phone: '+977 98XXXXXXXX',
-  whatsapp: '+977 98XXXXXXXX', // with country code; the site strips spaces and symbols
-  location: 'Your city, Nepal',
-  formEndpoint: 'https://formspree.io/f/xxxxxxxx',
-};
-
-// Services
-export const services: Service[] = [
-  { id: 'weddings', name: 'Weddings', description: 'Full-day coverage with a documentary eye and a feel for light.', chapter: 'weddings' },
-  { id: 'cars', name: 'Cars', description: 'Still and motion work for collectors, dealers and enthusiasts.', chapter: 'cars' },
-  { id: 'photoshoots', name: 'Photoshoots', description: 'Portraits, couples, pre-wedding and fashion.', chapter: 'photoshoots' },
-  { id: 'films', name: 'Films', description: 'Wedding and event videography with a cinematic approach.' },
-  { id: 'events', name: 'Events', description: 'Documentary coverage of launches, dinners and gatherings.' },
-];

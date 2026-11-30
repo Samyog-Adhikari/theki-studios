@@ -1,199 +1,144 @@
-import { allPhotosInDisplayOrder, getAspect, getPhotoSrc, getPhotoSrcSet } from '../content';
-import { about, faq, howWeWork, testimonials } from '../content/site';
-import { useScrollReveal } from '../lib/useScrollReveal';
-import { scrollToContact } from '../lib/scrollTo';
+import { useRef, useState } from 'react';
+import { images, PRODUCTIONS_URL, stories, testimonials } from '../content/site';
+import { goToStudioSection } from '../lib/studioNavigation';
+import { scrollToSlide, slideOffset } from '../lib/studioCarousel';
+import { useStudioReveal } from '../lib/useStudioReveal';
+import StudioPhoto from './StudioPhoto';
 
-const eyebrow = 'mb-4 font-mono text-[11px] uppercase tracking-[0.25em] text-ink-soft';
-const h2 = 'font-display font-bold uppercase tracking-[-0.02em] text-ink';
-const h2Style = { fontSize: 'clamp(2.25rem, 5vw, 5rem)', lineHeight: 0.92 } as const;
-const shell = 'mx-auto max-w-[1600px] px-[clamp(1.25rem,4vw,4rem)]';
-
-// ─── About ───────────────────────────────────────────────────────────────────
 export function About() {
-  const ref = useScrollReveal<HTMLElement>(0.1);
-  const photo = allPhotosInDisplayOrder.find((p) => p.id === about.photoId);
+  const section = useStudioReveal();
+  const rail = useRef<HTMLDivElement>(null);
+  const [position, setPosition] = useState({ start: true, end: false });
+
+  function move(direction: -1 | 1) {
+    const track = rail.current;
+    if (!track) return;
+    const offsets = Array.from(track.children, (slide) => slideOffset(track, slide as HTMLElement));
+    const target = direction === 1
+      ? offsets.findIndex((offset) => offset > track.scrollLeft + 4)
+      : offsets.reduce((previous, offset, index) => offset < track.scrollLeft - 4 ? index : previous, -1);
+    if (target >= 0) scrollToSlide(track, target);
+  }
 
   return (
-    <section ref={ref} id="about" aria-labelledby="about-heading" className="bg-paper py-20 md:py-32">
-      <div className={shell}>
-        <div className="grid gap-12 md:grid-cols-12 md:gap-10 lg:gap-20">
-          <div className="md:col-span-7">
-            <p className={`reveal ${eyebrow}`}>{about.eyebrow}</p>
-            <h2 id="about-heading" className={`reveal ${h2}`} style={h2Style}>
-              {about.heading}
-            </h2>
-
-            <div className="mt-8 max-w-xl space-y-5 md:mt-12">
-              {about.paragraphs.map((text, i) => (
-                <p key={i} className="reveal font-sans text-base leading-relaxed text-ink-soft md:text-[17px]">
-                  {text}
-                </p>
-              ))}
-            </div>
-
-            <ul className="reveal mt-12 grid gap-8 border-t border-border pt-8 sm:grid-cols-3 md:mt-16">
-              {about.principles.map((p) => (
-                <li key={p.title}>
-                  <h3 className="font-display text-xl font-bold uppercase tracking-tight text-ink">{p.title}</h3>
-                  <p className="mt-2 font-sans text-sm leading-relaxed text-ink-soft">{p.text}</p>
-                </li>
-              ))}
-            </ul>
-
-            {about.facts.length > 0 && (
-              <dl className="reveal mt-10 flex flex-wrap gap-x-12 gap-y-6">
-                {about.facts.map((f) => (
-                  <div key={f.label}>
-                    <dt className="font-mono text-[11px] uppercase tracking-[0.2em] text-ink-soft">{f.label}</dt>
-                    <dd className="mt-1 font-sans text-base text-ink">{f.value}</dd>
-                  </div>
-                ))}
-              </dl>
-            )}
-          </div>
-
-          {photo && (
-            <div className="md:col-span-5">
-              <figure className="reveal mx-auto max-w-sm md:sticky md:top-28 md:max-w-none">
-                <img
-                  src={getPhotoSrc(photo, 'thumbnail')}
-                  srcSet={getPhotoSrcSet(photo)}
-                  sizes="(min-width: 768px) 38vw, 80vw"
-                  alt={photo.alt}
-                  width={getAspect(photo)[0]}
-                  height={getAspect(photo)[1]}
-                  loading="lazy"
-                  decoding="async"
-                  className="block h-auto w-full"
-                />
-              </figure>
-            </div>
-          )}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-// ─── Process ─────────────────────────────────────────────────────────────────
-export function Process() {
-  const ref = useScrollReveal<HTMLElement>(0.1);
-  return (
-    <section
-      ref={ref}
-      id="process"
-      aria-labelledby="process-heading"
-      className="border-t border-border bg-surface py-20 md:py-32"
-    >
-      <div className={shell}>
-        <div className="reveal mb-12 md:mb-16">
-          <p className={eyebrow}>{howWeWork.eyebrow}</p>
-          <h2 id="process-heading" className={h2} style={h2Style}>
-            {howWeWork.heading}
-          </h2>
-        </div>
-
-        <ol className="grid gap-px border border-border bg-border sm:grid-cols-2 lg:grid-cols-4">
-          {howWeWork.steps.map((s, i) => (
-            <li
-              key={s.title}
-              className="reveal bg-surface p-6 md:p-8"
-              style={{ transitionDelay: `${i * 0.07}s` }}
-            >
-              <span className="font-mono text-[11px] tabular-nums tracking-[0.2em] text-ink-soft">
-                {String(i + 1).padStart(2, '0')}
-              </span>
-              <h3 className="mt-6 font-display text-2xl font-bold uppercase tracking-tight text-ink md:text-3xl">
-                {s.title}
-              </h3>
-              <p className="mt-3 font-sans text-[15px] leading-relaxed text-ink-soft">{s.text}</p>
-            </li>
-          ))}
-        </ol>
-      </div>
-    </section>
-  );
-}
-
-// ─── Testimonials (hidden until you add some) ────────────────────────────────
-export function Testimonials() {
-  const ref = useScrollReveal<HTMLElement>(0.1);
-  if (testimonials.length === 0) return null;
-  return (
-    <section
-      ref={ref}
-      id="testimonials"
-      aria-labelledby="testimonials-heading"
-      className="border-t border-border bg-card py-20 md:py-32"
-    >
-      <div className={shell}>
-        <div className="reveal mb-12 md:mb-16">
-          <p className={eyebrow}>Kind words</p>
-          <h2 id="testimonials-heading" className={h2} style={h2Style}>
-            From our clients
-          </h2>
-        </div>
-        <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-3">
-          {testimonials.map((t, i) => (
-            <figure key={i} className="reveal border-t border-ink pt-6" style={{ transitionDelay: `${i * 0.07}s` }}>
-              <blockquote className="font-sans text-lg leading-relaxed text-ink">{t.quote}</blockquote>
-              <figcaption className="mt-5 font-mono text-[12px] uppercase tracking-[0.16em] text-ink-soft">
-                {t.name}
-                {t.detail ? ` \u00B7 ${t.detail}` : ''}
-              </figcaption>
-            </figure>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-// ─── FAQ ─────────────────────────────────────────────────────────────────────
-export function Faq() {
-  const ref = useScrollReveal<HTMLElement>(0.1);
-  return (
-    <section
-      ref={ref}
-      id="faq"
-      aria-labelledby="faq-heading"
-      className="border-t border-border bg-paper py-20 md:py-32"
-    >
-      <div className={shell}>
-        <div className="grid gap-10 md:grid-cols-12 md:gap-12">
-          <div className="reveal md:col-span-4">
-            <p className={eyebrow}>{faq.eyebrow}</p>
-            <h2 id="faq-heading" className={h2} style={h2Style}>
-              {faq.heading}
-            </h2>
-            <p className="mt-6 max-w-xs font-sans text-[15px] leading-relaxed text-ink-soft">
-              Can&rsquo;t find your question? Write to us and we will answer personally.
+    <section ref={section} id="about" className="theki-studio theki-section theki-about" aria-labelledby="about-title">
+      <div className="theki-wrap">
+        <div className="theki-intro-top" data-studio-reveal>
+          <div className="theki-intro-badges">
+            <p className="theki-badge theki-badge-icon">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                <circle cx="9" cy="8" r="3" />
+                <path d="M3 20v-2a6 6 0 0 1 12 0v2M16 5a3 3 0 0 1 0 6m5 9v-2a5 5 0 0 0-4-5" />
+              </svg>
+              We are Theki
             </p>
-            <button
-              type="button"
-              onClick={() => scrollToContact()}
-              className="mt-6 border-b border-ink pb-1 font-mono text-[12px] uppercase tracking-[0.2em] text-ink transition-colors duration-200 hover:border-brass"
-            >
-              Ask a question &rarr;
-            </button>
+            <p className="theki-badge theki-badge-icon"><span aria-hidden="true">★</span> Weddings, cars &amp; portraits</p>
           </div>
-
-          <div className="reveal border-t border-border md:col-span-8">
-            {faq.items.map((item) => (
-              <details key={item.q} className="group border-b border-border">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-5 md:py-6 [&::-webkit-details-marker]:hidden">
-                  <span className="font-display text-xl font-bold uppercase tracking-tight text-ink md:text-2xl">
-                    {item.q}
-                  </span>
-                  <span aria-hidden="true" className="relative h-4 w-4 shrink-0">
-                    <span className="absolute left-0 top-1/2 h-px w-full bg-ink" />
-                    <span className="absolute left-1/2 top-0 h-full w-px bg-ink transition-transform duration-300 group-open:scale-y-0" />
-                  </span>
-                </summary>
-                <p className="max-w-2xl pb-6 pr-10 font-sans text-[15px] leading-relaxed text-ink-soft">{item.a}</p>
-              </details>
+          <div className="theki-thumbnails" aria-hidden="true">
+            <StudioPhoto image={images.gold} decorative />
+            <StudioPhoto image={images.cars} decorative />
+            <span>+{stories.length - 3}</span>
+          </div>
+        </div>
+        <div className="theki-intro-title" data-studio-reveal>
+          <h2 id="about-title">A vessel for emotion.</h2>
+          <p>Our name comes from the <dfn>theki</dfn>, a wooden churn used in Nepali homes. We make photographs and films that hold the feeling of a day, from the first nerves to the laughter you can still hear years later.</p>
+          <svg className="theki-story-path" viewBox="0 0 248 54" width="248" height="54" fill="none" aria-hidden="true">
+            <path className="theki-path-stroke" d="M12 39H87Q104 39 112 27T138 15H226" stroke="currentColor" strokeWidth="1.5" strokeDasharray="2 6" />
+            <circle cx="12" cy="39" r="4" fill="currentColor" />
+            <circle className="theki-path-halo" cx="226" cy="15" r="21" fill="currentColor" opacity="0.13" />
+            <g className="theki-path-target">
+              <circle cx="226" cy="15" r="13" stroke="currentColor" strokeWidth="1.8" />
+              <circle cx="226" cy="15" r="4" fill="currentColor" />
+            </g>
+          </svg>
+        </div>
+        <div className="theki-craft">
+          <div id="services" className="theki-craft-copy" data-studio-reveal>
+            <p className="theki-badge">01 Our Craft</p>
+            <h3>Not your usual wedding studio</h3>
+            <p>We plan calm, cinematic shoots with a small crew, so you stay relaxed and the moments stay real.</p>
+            <a href="#contact" className="theki-button" onClick={(event) => {
+              event.preventDefault();
+              goToStudioSection('contact');
+            }}>Book a Date</a>
+          </div>
+          <div className="theki-stories" data-studio-reveal>
+            <div
+              id="studio-stories"
+              className="theki-story-rail"
+              ref={rail}
+              role="region"
+              aria-label="Portfolio stories"
+              data-lenis-prevent-horizontal
+              tabIndex={0}
+              onScroll={(event) => {
+                const { scrollLeft, clientWidth, scrollWidth } = event.currentTarget;
+                setPosition({ start: scrollLeft < 4, end: scrollLeft + clientWidth + 4 >= scrollWidth });
+              }}
+              onKeyDown={(event) => {
+                if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+                event.preventDefault();
+                move(event.key === 'ArrowLeft' ? -1 : 1);
+              }}
+            >
+              {stories.map(({ image, label, title, description, chapter }) => (
+                <figure className="theki-story" key={title}>
+                  <a href="#work" className="theki-story-image" aria-label={`View ${label.toLowerCase()} in Selected Work`} onClick={(event) => {
+                    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+                    event.preventDefault();
+                    goToStudioSection('work', chapter);
+                    window.requestAnimationFrame(() => document.querySelector<HTMLElement>('#work [aria-pressed="true"]')?.focus({ preventScroll: true }));
+                  }}>
+                    <StudioPhoto image={image} />
+                    <span>{label} <span aria-hidden="true">↗</span></span>
+                  </a>
+                  <figcaption><strong>{title}</strong><span>{description}</span></figcaption>
+                </figure>
+              ))}
+            </div>
+            <div className="theki-story-controls" role="group" aria-label="Portfolio carousel controls">
+              <button type="button" aria-controls="studio-stories" aria-disabled={position.start} onClick={() => move(-1)}>← Prev</button>
+              <button type="button" aria-controls="studio-stories" aria-disabled={position.end} onClick={() => move(1)}>Next →</button>
+            </div>
+          </div>
+        </div>
+        {testimonials.length > 0 && (
+          <div className="theki-testimonials">
+            <h3>From our clients</h3>
+            {testimonials.map(({ quote, name, detail }) => (
+              <figure key={quote}>
+                <blockquote>{quote}</blockquote>
+                <figcaption>{name}{detail && ` · ${detail}`}</figcaption>
+              </figure>
             ))}
           </div>
+        )}
+      </div>
+    </section>
+  );
+}
+
+export function Productions() {
+  return (
+    <section className="theki-studio theki-productions" aria-labelledby="productions-title">
+      <StudioPhoto image={images.productions} />
+      <div className="theki-wrap theki-productions-inner">
+        <div className="theki-productions-copy">
+          <h2 id="productions-title">Got a creative shoot?</h2>
+          {PRODUCTIONS_URL === 'https://REPLACE-WITH-PRODUCTIONS-DOMAIN' ? (
+            <div className="theki-productions-pending">
+              <button type="button" className="theki-button" disabled>Contact Theki Productions</button>
+              <p>Website coming soon.</p>
+            </div>
+          ) : (
+            <a className="theki-button" href={PRODUCTIONS_URL} target="_blank" rel="noopener noreferrer">
+              Contact Theki Productions <span aria-hidden="true">↗</span>
+            </a>
+          )}
+        </div>
+        <div className="theki-productions-logo">
+          <img {...images.productionsLogo} loading="lazy" decoding="async" />
         </div>
       </div>
     </section>
