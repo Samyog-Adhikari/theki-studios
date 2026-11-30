@@ -1,0 +1,77 @@
+#work {
+  --color-sand: #f3e6d7;
+  --color-sand-deep: #e6d2bd;
+  --color-ink: #36241b;
+  --color-stage: #20130e;
+  --color-stage-text: #fff5e9;
+  --color-stage-muted: #dcc4b1;
+  --color-brass: #965336;
+  --font-display: 'Inter Tight', 'Arial Narrow', sans-serif;
+  --font-sans: 'Inter Tight', 'Helvetica Neue', Arial, sans-serif;
+  box-shadow: 0 -30px 80px -20px rgb(38 23 16 / 25%);
+}
+
+#work #work-heading {
+  font-weight: 500;
+  letter-spacing: -0.055em;
+  text-transform: none;
+  white-space: nowrap;
+}
+
+#work [aria-label='Filter by chapter'] button {
+  border-radius: 999px;
+}
+
+#work [aria-label='Filter by chapter'] button[aria-pressed='true'] {
+  border-color: #88482f;
+  background-color: #88482f;
+  color: #fff8ed;
+}
+
+#work [aria-label='Filter by chapter'] button[aria-pressed='false'] {
+  border-color: #ba937b;
+  background-color: #fff8ed;
+}
+
+#work [aria-label='Filter by chapter'] button[aria-pressed='false']:hover {
+  border-color: var(--color-brass);
+  color: #783a24;
+}
+
+#work .wall-mask,
+#work #wall-grid .border {
+  border-radius: 16px;
+}
+
+#work #wall-grid h3 {
+  font-weight: 500;
+  letter-spacing: -0.035em;
+  text-transform: none;
+}
+
+#work #wall-grid .border {
+  border-color: #d3b498;
+  background-color: #fff5e8;
+}
+
+#work #wall-grid button:not(.wall-photo) {
+  border-color: var(--color-brass);
+  color: #783a24;
+}
+
+#work [aria-label='Photograph viewer']::backdrop {
+  background: rgb(25 14 10 / 93%);
+}
+
+#work [aria-label='Photograph viewer'] button {
+  border-radius: 999px;
+  background: #493125;
+}
+
+#work [aria-label='Photograph viewer'] button:hover {
+  color: #f7cfad;
+}
+
+#work [aria-label='Photograph viewer'] button:focus-visible {
+  outline-color: #f7cfad;
+}
